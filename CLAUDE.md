@@ -19,4 +19,8 @@ in `TheWebmasterCo/EthosHost`.
 - Homepage tells two equal halves: **Build** (AI) and **Run** (the platform: pages,
   content fields, data, leads, add-ons, domains) — plus the hosting promise.
 - Pin exact dependency versions. Keep every page `noindex` until launch.
-- Interim hosting: Cloudflare Pages (static `dist/`).
+- Hosting: **not Cloudflare Pages.** Dev deploys go to the EthosHost dev box via GitHub
+  Actions (push → build → release folder → switch); production becomes site #1 on EthosHost's
+  own hosting with `www` as the main address.
+- **Plan and order of work:** `docs/future/ethoshost-roadmap.md` in `TheWebmasterCo/EthosHost`
+  (start there), with decisions in `docs/future/ethoshost-ideation-2026-11-14.md`.
