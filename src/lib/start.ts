@@ -45,3 +45,6 @@ export function cleanLink(typed: string): string {
 /** Any section can put something in the start box without knowing where the box is. */
 export const START_EVENT = 'ethos:start';
 export const putInBox = (detail: Partial<Start>) => document.dispatchEvent(new CustomEvent(START_EVENT, { detail }));
+
+/** The quiet button in the box for people who already have a design, or a site they like. */
+export const SHOW = 'Show a design or site';

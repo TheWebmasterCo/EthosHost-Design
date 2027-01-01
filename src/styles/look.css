@@ -21,55 +21,117 @@
   --color-bg: var(--color-paper);
   --color-surface: var(--color-paper);
   --color-text: var(--color-ink);
-  --color-muted: #3f555c;
-  --color-border: #dfe7ea;
+  --color-muted: #4a5d63;
+  --color-border: #dde3e1;
   --color-accent: var(--color-brick);
-  --color-accent-hover: #8a2916;
+  --color-accent-hover: #7b3022;
   --color-accent-text: var(--color-paper);
   --color-highlight: var(--color-sun);
   --color-ink-line: #48626b;
   --color-ink-muted: #d3e0e4;
-  --color-good: #b9dfb0;
-  --color-mist: #dcecf1;
+  --color-good: #c9dcc3;
+  --color-mist: #e9efee;
 
-  /* The paint on Main Street */
+  /* Softer grounds, so one section can follow another without shouting */
+  --color-haze: #eef0e8;
+  --color-sand: #f3ead6;
+  --color-blush: #f0e1d7;
+  --sky: linear-gradient(var(--color-sky), var(--color-haze) 46rem);
+
+  /* The paint */
   --color-paper: #ffffff;
-  --color-ink: #16323a;
-  --color-sky: #8fd0e8;
-  --color-brick: #a5341f;
-  --color-sun: #ffc43d;
-  --color-clay: #e58a6f;
-  --color-clay-deep: #a5503a;
-  --color-stone: #e9e3d8;
-  --color-stone-deep: #8a8375;
-  --color-leaf: #3f8f7a;
-  --color-leaf-deep: #23604f;
-  --color-gold: #f0b02e;
-  --color-gold-deep: #a66a06;
-  --color-blue: #1c6f8c;
-  --color-blue-deep: #0f4a5f;
-  --color-red: #c8452c;
-  --color-red-deep: #8f2c1a;
-  --color-glass: #bfe3ef;
-  --color-glass-light: #e6f6fb;
-  --color-glow: #fff3cf;
-  --color-steel: #5d757e;
-  --color-steel-light: #7f97a0;
-  --color-chrome: #c9d6da;
-  --color-tyre: #0d1c21;
-  --color-water: #2389b8;
-  --color-flame: #e2502f;
-  --color-pavement: #d5cfc2;
-  --color-asphalt: #3b4f56;
+  --color-ink: #1b3037;
+  --color-sky: #c5dbe0;
+  --color-brick: #943d2c;
+  --color-sun: #e9c46f;
+  --color-clay: #c98a72;
+  --color-clay-deep: #95523f;
+  --color-leaf: #5b8a72;
+  --color-leaf-deep: #2f4a45;
+  --color-gold: #dcb257;
+  --color-gold-deep: #8d6a3c;
+  --color-blue: #3d6272;
+  --color-blue-deep: #1f4250;
+  --color-red: #b0492f;
+  --color-red-deep: #7d3021;
+  --color-glass: #cfe0e4;
+  --color-glow: #f7eed8;
+  --color-steel: #5d6f76;
+  --color-steel-light: #8c9fa3;
+  --color-chrome: #cfd8d9;
+
+  /* The buildings on Main Street (src/data/street-art.ts) */
+  --town-white: #ffffff;
+  --town-black: #000000;
+  --town-night: #10222a;
+  --town-ink: #1d2526;
+  --town-charcoal: #2c3638;
+  --town-slate: #3a4447;
+  --town-storm: #4d5a5f;
+  --town-cream: #f5f0e6;
+  --town-linen: #efe9db;
+  --town-oat: #f4e6d2;
+  --town-sand: #dccfb9;
+  --town-limestone: #d9d3c5;
+  --town-putty: #c2baa9;
+  --town-taupe: #b5b1a1;
+  --town-stucco: #c9c6b8;
+  --town-blush: #e4cfc2;
+  --town-brick: #a65f48;
+  --town-umber: #8a5a47;
+  --town-tan: #b98e6c;
+  --town-iron: #566064;
+  --town-ochre: #c9a86a;
+  --town-pine: #2f4a45;
+  --town-bottle: #33544a;
+  --town-sage: #7d8f84;
+  --town-moss: #6d7b73;
+  --town-fog: #a9b1ab;
+  --town-shale: #7f8b86;
+  --town-petrol: #3d6272;
+  --town-navy: #1c3340;
+  --town-teal: #1f4250;
+  --town-rust: #a5482f;
+  --town-copper: #c9803f;
+  --town-amber: #d07b35;
+  --town-brass: #d2a24c;
+  --town-gilt: #ecd9a8;
+  --town-lamplight: #ffe2a0;
+  --town-leaf: #54724f;
+  --town-leaf-light: #6b8a5d;
+  --town-leaf-far: #94aa94;
+  --town-leaf-pale: #a9bba5;
+  --town-bark: #5d4a3a;
+  --town-wood: #8b5a33;
+  --town-crust: #c98f55;
+  --town-loaf: #e3b678;
+  --town-dusk: #e2b48d;
+  --town-mauve: #8b6f72;
+  --town-hair: #5a3426;
+  --town-skin: #e8c3a5;
+  --town-oxblood: #6f2f2a;
+  --town-steel: #8c9fa3;
+  --town-steel-dark: #6a7e83;
+  --town-grey: #9aa5a5;
+  --town-water: #4c90a5;
+  --town-silver: #d9dedd;
+  --town-line: #e3e8e7;
+  --town-mist: #dce7e6;
+  --town-pane: #9db6bb;
+  --town-sky: #a9c3c6;
+  --town-room: #4b5e60;
+  --town-indigo: #2b2f3a;
+  --town-curb: linear-gradient(#c9c4b7 0 1rem, #a7a294 1rem 1.3125rem, #59676a 1.3125rem);
 
   --font-body: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
   --font-display: 'Hepta Slab Variable', 'Hepta Slab', Georgia, serif;
-  --display-weight: 800;
-  --display-tracking: -0.02em;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
 
   --text-title: clamp(2rem, 4vw, 3.25rem);
   --text-lead: 1.25rem;
-  --line: 4px;
+  --line: 1px;
+  --focus: 3px;
   --radius: 0.5rem;
   --radius-lg: 0.875rem;
   --space-section: clamp(4rem, 7vw, 5.75rem);
@@ -109,21 +171,23 @@ body {
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-[data-look='main-street'] body { font-size: 1.0625rem; line-height: 1.5; }
+[data-look='main-street'] body { background: var(--sky); font-size: 1.0625rem; line-height: 1.5; }
 .band { padding: var(--space-section) var(--space-gutter); }
 .wrap { max-width: var(--width-content); margin-inline: auto; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 3rem 4.5rem; align-items: center; }
 .title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: var(--text-title); line-height: 1.06; text-wrap: balance; margin: 0; }
 .lead { font-size: var(--text-lead); max-width: 34em; margin: 1.25rem 0 0; text-wrap: pretty; }
-.btn { font: inherit; font-weight: 700; border: 0; cursor: pointer; min-height: 3.25rem; padding: 0 1.625rem; border-radius: var(--radius); background: var(--color-accent); color: var(--color-accent-text); display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; text-decoration: none; transition: background-color 0.15s, transform 0.1s; }
+.btn { font: inherit; font-weight: 600; border: 0; cursor: pointer; min-height: 3.25rem; padding: 0 1.625rem; border-radius: var(--radius); background: var(--color-accent); color: var(--color-accent-text); display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; text-decoration: none; transition: background-color 0.15s, transform 0.1s; }
 .btn:hover { background: var(--color-accent-hover); }
 .btn:active { transform: translateY(2px); }
+.btn.soft { background: var(--color-mist); color: var(--color-ink); }
+.btn.soft:hover { background: var(--color-glass); }
 .btn.sun { background: var(--color-sun); color: var(--color-ink); }
 .btn.sun:hover { background: var(--color-gold); }
 .plain { list-style: none; margin: 0; padding: 0; }
-.card { background: var(--color-surface); color: var(--color-text); border: var(--line) solid var(--color-ink); border-radius: var(--radius-lg); overflow: hidden; }
-.tag { font-weight: 700; font-size: 0.875rem; padding: 0.1875rem 0.75rem; background: var(--color-sun); color: var(--color-ink); align-self: start; white-space: nowrap; }
+.card { background: var(--color-surface); color: var(--color-text); border: var(--line) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+.tag { font-weight: 600; font-size: 0.875rem; padding: 0.1875rem 0.75rem; border-radius: 1rem; background: var(--color-sun); color: var(--color-ink); align-self: start; white-space: nowrap; }
 .tag.glass { background: var(--color-glass); }
 .tag.good { background: var(--color-good); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-look='main-street'] :focus-visible { outline: var(--line) solid currentColor; outline-offset: 3px; }
+[data-look='main-street'] :focus-visible { outline: var(--focus) solid currentColor; outline-offset: 3px; }

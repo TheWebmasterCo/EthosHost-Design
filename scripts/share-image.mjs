@@ -8,10 +8,10 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
 await page.goto('http://localhost:4321/');
 await page.addStyleTag({ content: `
-  .start form, .start .flip, .start .free, .invite, nav, .sign, .stop { display: none !important; }
-  .site-header { padding-top: 18px !important; } .site-header .wrap { justify-content: center; } .name { margin: 0 !important; }
-  .start { padding: 0 24px 14px !important; }
-  .road { height: 110px !important; } .van { width: 230px !important; bottom: 12px !important; }
+  .start form, .start .free, nav, .sign, .road > *, .round { display: none !important; }
+  .site-header { padding-top: 22px !important; } .site-header .wrap { justify-content: center; } .name { margin: 0 !important; }
+  .start { padding: 0 24px 20px !important; }
+  .street { --s: .78 !important; }
 ` });
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: new URL('../public/share.png', import.meta.url).pathname });

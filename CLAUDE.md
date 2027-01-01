@@ -15,7 +15,8 @@ in `TheWebmasterCo/EthosHost`.
   (doors, "Bring it") fills that box through `putInBox()` in `src/lib/start.ts`.
 - `src/lib/start.ts` is the only file that knows about the builder. With no
   `PUBLIC_BUILDER_URL` the page says it isn't open yet and sends nothing. Never fake a result.
-- **Look: Main Street.** Keep the brand swappable: colours live only in
+- **Look: Main Street, in daylight.** Real buildings for each business, fine lines, quiet colours;
+  serious enough for a law office, never cartoonish. Keep the brand swappable: colours live only in
   `src/styles/look.css` (`npm run check` enforces it and runs before every build); fonts,
   spacing and radii also come from tokens.
 - Promise Buy buttons, never a "store", "shop" or "cart". We take no cut of sales.

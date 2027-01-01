@@ -3,7 +3,7 @@
  * StartBox: the one way in. Type it, say it, or show a design or a site.
  * Other sections fill it through putInBox() in src/lib/start.ts.
  */
-import { MAX_WORDS } from '../lib/start';
+import { MAX_WORDS, SHOW } from '../lib/start';
 
 export interface Props {
   /** One line per entry. */
@@ -29,31 +29,28 @@ const { heading, label, placeholder, buttonLabel, note } = Astro.props;
           <input type="file" accept="image/*,.pdf,.zip,.html" />
         </label>
       </div>
+      <p class="how" data-how></p>
     </div>
 
     <label for="words" data-words-label>{label}</label>
     <textarea id="words" rows="2" maxlength={MAX_WORDS} placeholder={placeholder}></textarea>
 
     <div class="row actions">
-      <button class="btn sun talk" type="button" aria-pressed="false" hidden>
+      <button class="btn soft talk" type="button" aria-pressed="false" hidden>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
         <span>Say it instead</span>
       </button>
+      <span class="flip"><button class="btn soft" type="button" aria-expanded="false" aria-controls="show">{SHOW}</button></span>
       <button class="btn go" type="submit">{buttonLabel}</button>
     </div>
     <p class="status" role="status"></p>
   </form>
 
-  <p class="flip">
-    <span data-before>Already have a design, or a site you like?</span>
-    <button type="button" aria-expanded="false" aria-controls="show">Show us</button>
-    <span data-after>and we’ll use it as inspiration.</span>
-  </p>
   <p class="free">{note}</p>
 </section>
 
 <script>
-  import { START_EVENT, builderOpen, cleanLink, handOff, type Start } from '../lib/start';
+  import { SHOW, START_EVENT, builderOpen, cleanLink, handOff, type Start } from '../lib/start';
 
   const root = document.querySelector<HTMLElement>('[data-start]')!;
   const get = <T extends Element>(q: string) => root.querySelector<T>(q)!;
@@ -87,9 +84,8 @@ const { heading, label, placeholder, buttonLabel, note } = Astro.props;
     own = on && mine;
     show.hidden = !on;
     flip.setAttribute('aria-expanded', String(on));
-    flip.textContent = on ? 'Skip this' : 'Show us';
-    get('[data-before]').textContent = !on ? 'Already have a design, or a site you like?' : own ? 'We’ll start from what you already have.' : 'We’ll borrow the feel, not the words or photos.';
-    get('[data-after]').textContent = on ? '' : 'and we’ll use it as inspiration.';
+    flip.textContent = on ? 'Skip this' : SHOW;
+    get('[data-how]').textContent = own ? 'We’ll start from what you already have.' : 'We’ll use it as inspiration: the feel, not the words or photos.';
     get('[data-like-label]').textContent = own ? 'Your site so far' : 'Show us a design, or a site you like';
     wordsLabel.textContent = on ? 'And what do you do?' : firstLabel;
     if (!on) { like.value = ''; file.value = ''; fileName.textContent = 'Add a screenshot or file'; }
@@ -112,7 +108,7 @@ const { heading, label, placeholder, buttonLabel, note } = Astro.props;
   }
 
   flip.addEventListener('click', () => {
-    const on = show.hidden;
+    const on = !!show.hidden;
     open(on);
     status.textContent = '';
     (on ? like : words).focus({ preventScroll: true });
@@ -198,14 +194,14 @@ const { heading, label, placeholder, buttonLabel, note } = Astro.props;
 </script>
 
 <style>
-  .start { background: var(--color-sky); text-align: center; padding: clamp(0.875rem, 1.6vw, 1.5rem) var(--space-gutter) clamp(1.5rem, 2vw, 1.75rem); }
-  h1 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(2rem, 5.6vw, 4.75rem); line-height: 1.03; text-wrap: balance; margin: 0; }
-  form { margin: clamp(1.25rem, 2.6vw, 2rem) auto 0; background: var(--color-surface); border: var(--line) solid var(--color-ink); border-radius: var(--radius-lg); padding: clamp(0.875rem, 1.6vw, 1.125rem); text-align: left; max-width: 50rem; }
+  .start { text-align: center; padding: clamp(1rem, 2.2vw, 2rem) var(--space-gutter) 1rem; }
+  h1 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.08; text-wrap: balance; margin: 0; }
+  form { margin: clamp(1.25rem, 2.6vw, 2rem) auto 0; background: var(--color-surface); border: var(--line) solid var(--color-border); box-shadow: var(--shadow-lg); border-radius: var(--radius-lg); padding: clamp(0.875rem, 1.6vw, 1.125rem); text-align: left; max-width: 50rem; }
   form.filled { animation: knock 0.35s ease-out; }
-  @keyframes knock { 40% { transform: translateY(-6px); box-shadow: 0 10px 0 var(--color-ink); } }
-  form > label, .show > label { display: block; font-weight: 700; font-size: 1.125rem; padding: 0 0.375rem; }
+  @keyframes knock { 40% { transform: translateY(-4px); } }
+  form > label, .show > label { display: block; font-weight: 600; font-size: 1.0625rem; padding: 0 0.375rem; }
   textarea { display: block; width: 100%; max-height: 16rem; border: 0; outline: none !important; resize: none; font: inherit; font-size: 1.25rem; line-height: 1.45; color: inherit; padding: 0.5rem 0.375rem; background: transparent; }
-  form:has(textarea:focus-visible) { outline: var(--line) solid var(--color-sun); outline-offset: 0; }
+  form:has(textarea:focus-visible) { outline: 2px solid var(--color-blue); outline-offset: 0; }
   ::placeholder { color: var(--color-muted); opacity: 1; }
   .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
   .actions { margin-top: 0.5rem; }
@@ -213,28 +209,29 @@ const { heading, label, placeholder, buttonLabel, note } = Astro.props;
   .talk[aria-pressed='true'] svg { animation: listen 1.2s ease-in-out infinite; }
   @keyframes listen { 50% { transform: scale(1.25); } }
 
-  .show { border-bottom: 2px solid var(--color-border); padding-bottom: 1.125rem; margin-bottom: 1rem; }
+  .show { border-bottom: 1px solid var(--color-border); padding-bottom: 1.125rem; margin-bottom: 1rem; }
   .show .row { margin-top: 0.625rem; align-items: stretch; }
-  #like { font: inherit; font-size: 1.125rem; flex: 1 1 15rem; min-width: 0; min-height: 3.25rem; border: 2px solid var(--color-ink); border-radius: var(--radius); padding: 0 1rem; color: inherit; background: transparent; }
-  .file { position: relative; flex: 0 1 auto; min-width: 0; min-height: 3.25rem; border: 2px dashed var(--color-ink); border-radius: var(--radius); padding: 0 1.25rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; }
+  #like { font: inherit; font-size: 1.125rem; flex: 1 1 15rem; min-width: 0; min-height: 3.25rem; border: 1px solid var(--color-steel-light); border-radius: var(--radius); padding: 0 1rem; color: inherit; background: transparent; }
+  .file { position: relative; flex: 0 1 auto; min-width: 0; min-height: 3.25rem; border: 1px dashed var(--color-steel); border-radius: var(--radius); padding: 0 1.25rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; }
   .file:hover { background: var(--color-mist); }
-  .file:focus-within { outline: var(--line) solid var(--color-ink); outline-offset: 3px; }
+  .file:focus-within { outline: var(--focus) solid var(--color-ink); outline-offset: 3px; }
   .file svg { flex: none; }
   .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 13rem; }
   .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
   .status { margin: 0.875rem 0.375rem 0.125rem; font-weight: 600; }
   .status:empty { display: none; }
-  .flip { margin: 1rem 0 0; font-size: 1.125rem; }
-  .flip button, .status :global(button) { font: inherit; font-weight: 700; border: 0; background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; padding: 0.375rem 0.125rem; }
-  .flip button { margin: 0 0.1875rem; }
-  .flip button:hover { text-decoration-thickness: 4px; }
-  .free { margin: 0.375rem 0 0; font-weight: 600; }
+  .how { margin: 0.625rem 0.375rem 0; color: var(--color-muted); }
+  .status :global(button) { font: inherit; font-weight: 700; border: 0; background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; padding: 0.375rem 0.125rem; }
+  .free { margin: 1rem 0 0; font-weight: 500; }
 
   @media (max-width: 40rem) {
-    .flip { font-size: 1rem; margin-top: 0.75rem; }
     .free { font-size: 1rem; }
-    .actions .btn, .file { width: 100%; }
+    .file, .go { width: 100%; }
+    .actions { gap: 0.5rem; }
+    .talk, .flip { flex: 1 1 auto; }
+    .flip .btn { width: 100%; }
+    .actions .soft { padding-inline: 0.5rem; gap: 0.3125rem; font-size: 0.9375rem; min-height: 2.875rem; white-space: nowrap; }
   }
   @media (prefers-reduced-motion: reduce) { form.filled, .talk[aria-pressed='true'] svg { animation: none; } }
 </style>

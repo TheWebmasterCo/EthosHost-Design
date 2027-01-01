@@ -1,54 +1,43 @@
 ---
 /**
- * MainStreet: a rolling row of shops. Picking a door writes a first line in the start box.
+ * MainStreet: a rolling row of buildings. Picking a door writes a first line in the start box.
  * The street strolls by itself, waits while someone points at it or types, and can be
  * stopped. Touch, drag, arrows and the keyboard all move it by hand.
  */
-import Shop from '../components/Shop.astro';
 import type { Door } from '../data/street';
+import { building, lampPost } from '../data/street-art';
 
 export interface Props {
   invite: string;
   doors: Door[];
 }
 const { invite, doors } = Astro.props;
+const shops = doors.map((d) => ({ ...d, ...building(d.id) }));
 ---
 <section class="street" aria-label="Pick a door to start" data-street>
-  <div class="invite">
-    <button class="round" type="button" data-go="-1" aria-label="See earlier doors on the street"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-    <p>{invite}</p>
-    <button class="round" type="button" data-go="1" aria-label="See more doors on the street"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
-  </div>
+  <svg class="paint" width="0" height="0" aria-hidden="true"><defs>
+    <pattern id="brick" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 .5h16M0 5.500h16M4 .5v5M12 5.500v5" class="light" stroke-opacity=".17" stroke-width=".9" /><path d="M5 1.500h6v3.500H5z" class="dark" opacity=".05" /></pattern>
+    <pattern id="ashlar" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 .5h64M0 18.500h64M10 .5v18M42 18.500v18" class="joint" stroke-opacity=".2" /></pattern>
+    <pattern id="boards" width="40" height="9" patternUnits="userSpaceOnUse"><path d="M0 .5h40" class="joint" stroke-opacity=".28" /><path d="M0 1.500h40" class="light" stroke-opacity=".25" /></pattern>
+    <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop class="stop-light" stop-opacity=".16" /><stop offset="1" class="stop-dark" stop-opacity=".14" /></linearGradient>
+  </defs></svg>
+
+  <button class="round back" type="button" data-go="-1" aria-label="See earlier doors on the street"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  <button class="round on" type="button" data-go="1" aria-label="See more doors on the street"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
 
   <div class="shops">
     <div class="track">
-      {doors.map((d) => (
-        <button class="shop" type="button" data-words={d.words} aria-label={`${d.sign}: start with this`}>
-          <Shop door={d} />
+      {shops.map((s, i) => (
+        <button class="shop" type="button" data-words={s.words} aria-label={`${s.sign}: start with this`} style={`--w: ${s.width}; z-index: ${shops.length - i}`}>
+          <svg viewBox={`0 20 ${s.width} 436`} aria-hidden="true" set:html={s.svg + (i % 2 ? '' : lampPost(s.width))} />
         </button>
       ))}
     </div>
   </div>
 
-  <div class="pavement"></div>
   <div class="road">
+    <p>{invite}</p>
     <button class="stop" type="button" data-stop>Stop the street</button>
-    <svg class="van" viewBox="0 0 330 150" aria-hidden="true">
-      <path d="M10 128V34a14 14 0 0 1 14-14h184c30 0 44 16 56 42l44 14c10 3 14 9 14 18v34z" class="paper" />
-      <path d="M10 96h312v32H10z" class="blue" />
-      <path d="M214 34h6c16 0 26 10 36 32h-42z" class="ink" />
-      <path d="M204 24v104" class="seam" />
-      <text x="106" y="62" font-size="24" class="brick">JUNE’S</text>
-      <text x="106" y="86" font-size="18" class="ink">FLOWERS</text>
-      {[70, 262].map((x) => (
-        <g class="wheel">
-          <circle cx={x} cy="126" r="22" class="tyre" />
-          <circle cx={x} cy="126" r="9" class="hub" />
-          <path d={`M${x - 7} 126h14M${x} 119v14`} class="spoke" />
-        </g>
-      ))}
-      <rect x="310" y="98" width="12" height="10" class="sun" />
-    </svg>
   </div>
 </section>
 
@@ -105,36 +94,36 @@ const { invite, doors } = Astro.props;
 </script>
 
 <style>
-  .street { background: var(--color-sky); overflow: hidden; }
-  .invite { display: flex; align-items: center; justify-content: center; gap: 1.25rem; padding: 0 var(--space-gutter) 0.625rem; }
-  .invite p { margin: 0; font-weight: 700; text-align: center; text-wrap: balance; }
-  .round { flex: none; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--color-ink); cursor: pointer; display: grid; place-items: center; }
-  .round:hover { background: var(--color-blue-deep); }
-  .round path { fill: none; stroke: var(--color-paper); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .street { position: relative; overflow: hidden; --s: 0.9; }
+  .paint { position: absolute; }
+  .light { fill: none; stroke: var(--town-white); } .dark { fill: var(--town-black); } .joint { fill: none; stroke: var(--town-bark); }
+  .stop-light { stop-color: var(--town-white); } .stop-dark { stop-color: var(--town-night); }
 
-  .shops { position: relative; overflow: hidden; scrollbar-width: none; }
+  .round { position: absolute; z-index: 30; top: calc(190px * var(--s)); width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-lg); cursor: pointer; display: grid; place-items: center; outline-color: var(--color-ink) !important; }
+  .round:hover { background: var(--color-mist); }
+  .round path { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .back { left: 1.25rem; } .on { right: 1.25rem; }
+
+  .shops { position: relative; z-index: 1; padding-top: 0.5rem; overflow: hidden; scrollbar-width: none; }
   .shops::-webkit-scrollbar { display: none; }
   .by-hand .shops { overflow-x: auto; }
-  .track { display: flex; align-items: flex-end; width: max-content; padding: 0 1.5rem; animation: stroll 55s linear infinite alternate; }
+  .track { display: flex; align-items: flex-end; width: max-content; animation: stroll 75s linear infinite alternate; }
   .by-hand .track { animation: none; }
   .track:hover, .track:focus-within, :global(body:has(form:focus-within)) .track { animation-play-state: paused; }
   @keyframes stroll { 0%, 4% { transform: none; } 96%, 100% { transform: translateX(calc(100vw - 100%)); } }
 
-  .shop { flex: none; width: clamp(13rem, 17.3vw, 16.25rem); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; }
-  .shop:focus-visible { outline-offset: -6px; }
-  .shop:hover :global(.door), .shop:focus-visible :global(.door), .shop.picked :global(.door) { transform: scaleX(0.28); }
+  .shop { position: relative; flex: none; width: calc(var(--w) * var(--s) * 1px); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; }
+  .shop svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .shop:focus-visible { outline-offset: -4px; }
+  .shop :global(.door) { transform-box: fill-box; transform-origin: left; transition: transform 0.4s ease-out; }
+  .shop:hover :global(.door), .shop:focus-visible :global(.door), .shop.picked :global(.door) { transform: scaleX(0.3); }
 
-  .pavement { height: 1.25rem; background: var(--color-pavement); }
-  .road { position: relative; height: 7.375rem; background: var(--color-asphalt); }
-  .road::before { content: ''; position: absolute; inset: 3.5rem 0 auto; height: 6px; background: repeating-linear-gradient(90deg, var(--color-sun) 0 60px, transparent 60px 120px); }
-  .stop { position: absolute; z-index: 1; left: max(var(--space-gutter), calc((100vw - var(--width-content)) / 2)); bottom: 0.25rem; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--color-paper); background: none; border: 0; padding: 0.625rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-  .van { position: absolute; right: 6%; bottom: 0.875rem; width: 18.75rem; max-width: 52vw; height: auto; animation: arrive 4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards 0.4s; }
-  @keyframes arrive { from { transform: translateX(-100vw); } }
-  .wheel { transform-box: fill-box; transform-origin: center; animation: turn 4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards 0.4s; }
-  @keyframes turn { from { transform: rotate(-1800deg); } }
-  text { font-family: var(--font-display); font-weight: var(--display-weight); text-anchor: middle; }
-  .paper { fill: var(--color-paper); } .blue { fill: var(--color-blue); } .ink { fill: var(--color-ink); } .brick { fill: var(--color-brick); } .sun { fill: var(--color-sun); }
-  .tyre { fill: var(--color-tyre); } .hub { fill: var(--color-chrome); } .spoke { stroke: var(--color-steel); stroke-width: 2.5; } .seam { stroke: var(--color-chrome); stroke-width: 3; }
+  .road { height: 4.75rem; margin-top: calc(-16px * var(--s)); padding: 1.3125rem var(--space-gutter) 0; background: var(--town-curb); color: var(--color-paper); display: flex; align-items: center; justify-content: center; gap: 0.25rem 1.5rem; }
+  .road p { margin: 0; font-weight: 500; }
+  .stop { font: inherit; font-size: 0.9375rem; color: inherit; background: none; border: 0; padding: 0.625rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 
-  @media (prefers-reduced-motion: reduce) { .track, .van, .wheel { animation: none; } .shops { overflow-x: auto; } .shop :global(.door) { transition: none; } }
+  /* Laptops: a little smaller, so the doors show without scrolling. */
+  @media (max-height: 60rem) { .street { --s: 0.8; } }
+  @media (max-width: 40rem) { .street { --s: 0.78; } .back { left: 0.5rem; } .on { right: 0.5rem; } .round { width: 2.75rem; height: 2.75rem; } .road { justify-content: space-between; font-size: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } .shops { overflow-x: auto; } .shop :global(.door) { transition: none; } }
 </style>

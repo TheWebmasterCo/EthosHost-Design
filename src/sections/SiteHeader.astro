@@ -27,13 +27,13 @@ const { links, signInHref } = Astro.props;
 </script>
 
 <style>
-  .site-header { background: var(--color-sky); padding: 1.375rem var(--space-gutter); }
+  .site-header { padding: 1.125rem var(--space-gutter); }
   .wrap { display: flex; align-items: center; gap: 1rem 1.875rem; }
-  .name { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: 1.5625rem; line-height: 1; text-decoration: none; color: var(--color-ink); margin-right: auto; padding: 0.5rem 0; }
-  nav { display: flex; gap: 1.625rem; font-weight: 600; }
+  .name { font-family: var(--font-display); font-weight: 600; letter-spacing: var(--display-tracking); font-size: 1.5rem; line-height: 1; text-decoration: none; color: var(--color-ink); margin-right: auto; padding: 0.5rem 0; }
+  nav { display: flex; gap: 1.625rem; font-weight: 500; }
   nav a { color: var(--color-ink); text-decoration: none; padding: 0.625rem 0; }
-  nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-  .sign { font: inherit; font-weight: 700; border: 0; cursor: pointer; background: var(--color-ink); color: var(--color-paper); text-decoration: none; padding: 0.75rem 1.25rem; border-radius: var(--radius); outline-color: var(--color-ink) !important; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+  .sign { font: inherit; font-weight: 600; border: 0; cursor: pointer; background: var(--color-ink); color: var(--color-paper); text-decoration: none; padding: 0.75rem 1.25rem; border-radius: var(--radius); outline-color: var(--color-ink) !important; }
   .sign:hover { background: var(--color-blue-deep); }
   .note { margin-top: 0; margin-bottom: 0; font-weight: 600; justify-content: flex-end; }
   .note:empty { display: none; }

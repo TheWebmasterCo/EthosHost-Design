@@ -31,12 +31,12 @@ const { heading, text, aside, example } = Astro.props;
 </section>
 
 <style>
-  .results { background: var(--color-sun); }
+  .results { background: var(--color-sand); }
   .aside { font-size: 1.125rem; margin: 1.375rem 0 0; max-width: 34em; }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin: 0; padding: 1.125rem 1.375rem; }
   .head strong { font-size: 1.3125rem; }
   .head span, .about { color: var(--color-muted); }
-  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; padding: 1.125rem 1.375rem; border-top: 2px solid var(--color-border); }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; padding: 1.125rem 1.375rem; border-top: 1px solid var(--color-border); }
   li strong { font-size: 1.125rem; }
   .about { grid-column: 1 / -1; }
 </style>

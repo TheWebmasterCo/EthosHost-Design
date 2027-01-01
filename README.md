@@ -25,7 +25,8 @@ written down in `src/lib/start.ts`.
 |---|---|
 | `src/styles/look.css` | The **look**: design tokens (colour, type, spacing). Sections only use these variables. |
 | `src/sections/` | One file per **section** (hero, pricing, FAQ, …). Each section's `Props` are its settings. |
-| `src/data/street.ts` | The doors on Main Street and what picking each one writes in the box. |
+| `src/data/street.ts` | The doors on Main Street, in order, and what picking each one writes in the box. |
+| `src/data/street-art.ts` | The building drawn for each door, with its sample website in the window. |
 | `src/lib/start.ts` | The hand-over to Ethos Builder. |
 | `src/layouts/` | Page shell (head, meta). |
 | `src/pages/` | Pages, composed from sections. Pages contain no styling of their own. |
