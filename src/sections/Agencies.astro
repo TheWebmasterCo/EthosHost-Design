@@ -1,0 +1,44 @@
+---
+/** Agencies: for people who build sites for others. Self-contained, so it can wait if agencies do. */
+export interface Props {
+  heading: string;
+  points: { title: string; text: string }[];
+  clients: { name: string; note: string; tag: string; tone?: 'glass' | 'good'; roof: 'clay' | 'blue' | 'gold' }[];
+}
+const { heading, points, clients } = Astro.props;
+---
+<section class="band agencies" id="agencies">
+  <div class="wrap two">
+    <div class="card">
+      <p class="head"><strong>Your clients</strong><span>Example</span></p>
+      <ul class="plain">
+        {clients.map((c) => (
+          <li>
+            <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 10h28v24H3z" style={`fill: var(--color-${c.roof})`} /><path d="M1 4h32v8H1zM19 18h7v16h-7z" class="ink" /><path d="M8 18h7v8H8z" class="glow" /></svg>
+            <span class="who"><strong>{c.name}</strong><span>{c.note}</span></span>
+            <span class:list={['tag', c.tone]}>{c.tag}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="words">
+      <h2 class="title">{heading}</h2>
+      <ul class="plain points">{points.map((p) => <li><strong>{p.title}</strong>{p.text}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .agencies { background: var(--color-mist); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin: 0; padding: 1.125rem 1.375rem; }
+  .head strong { font-size: 1.3125rem; }
+  .head span, .who span { color: var(--color-muted); }
+  .card li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem; padding: 1.125rem 1.375rem; border-top: 1px solid var(--color-border); }
+  .card .tag { align-self: center; }
+  .who { flex: 1 1 10.5rem; min-width: 0; }
+  .who strong { display: block; font-size: 1.125rem; }
+  .points { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
+  .points strong { display: block; font-size: 1.25rem; }
+  .ink { fill: var(--color-ink); } .glow { fill: var(--color-glow); }
+  @media (max-width: 54rem) { .words { order: -1; } }
+</style>

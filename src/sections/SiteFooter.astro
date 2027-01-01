@@ -1,0 +1,25 @@
+---
+/** SiteFooter: the page's links again (phones have no top menu), how AI is used, and our sister company. */
+export interface Props {
+  links: { label: string; href: string }[];
+  note: string;
+}
+const { links, note } = Astro.props;
+---
+<footer>
+  <div class="wrap">
+    <nav aria-label="Footer">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+    <p>{note}</p>
+    <p>Ethos Host is a Webmaster Company product. Need WordPress hosting? See <a href="https://wpethos.com">WP Ethos</a>.</p>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--color-ink); color: var(--color-ink-muted); padding: 0 var(--space-gutter) 2.5rem; }
+  .wrap { border-top: 1px solid var(--color-ink-line); padding-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
+  nav { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 1.625rem; font-weight: 600; }
+  nav a { text-decoration: none; padding: 0.625rem 0; }
+  a { color: var(--color-paper); text-underline-offset: 3px; white-space: nowrap; }
+  a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  p { margin: 0; text-wrap: pretty; }
+</style>

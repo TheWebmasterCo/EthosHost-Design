@@ -1,28 +1,22 @@
 ---
-/**
- * ClosingCta — last call to action.
- */
-export interface Props {
-  heading: string;
-  body?: string;
-  ctaLabel: string;
-  ctaHref: string;
-}
-
-const { heading, body, ctaLabel, ctaHref } = Astro.props;
+/** ClosingCta: one last way back to the box. */
+export interface Props { heading: string; text: string; buttonLabel: string; buttonHref: string }
+const { heading, text, buttonLabel, buttonHref } = Astro.props;
 ---
-<section class="closing">
-  <div class="card">
-    <h2>{heading}</h2>
-    {body && <p>{body}</p>}
-    <a href={ctaHref}>{ctaLabel} <span aria-hidden="true">→</span></a>
+<section class="band close">
+  <div class="wrap">
+    <div>
+      <h2>{heading}</h2>
+      <p class="lead">{text}</p>
+    </div>
+    <a class="btn sun" href={buttonHref}>{buttonLabel}</a>
   </div>
 </section>
 
 <style>
-  .closing { padding: 0 var(--space-gutter) var(--space-section); }
-  .card { max-width: var(--width-content); margin: 0 auto; text-align: center; background: var(--color-accent); color: var(--color-accent-text); border-radius: var(--radius-lg); padding: clamp(3rem, 7vw, 5rem) 1.5rem; }
-  h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1.08; margin: 0 auto; max-width: 36rem; text-wrap: balance; }
-  p { opacity: 0.85; margin: 1rem auto 0; max-width: 32rem; }
-  a { display: inline-block; margin-top: 2rem; background: var(--color-surface); color: var(--color-accent); text-decoration: none; font-weight: 600; border-radius: var(--radius); padding: 0.875rem 1.5rem; }
+  .close { background: var(--color-ink); color: var(--color-paper); }
+  .wrap { display: flex; flex-wrap: wrap; gap: 2rem; align-items: end; justify-content: space-between; }
+  .wrap div { flex: 1 1 32rem; min-width: 0; }
+  h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(2.125rem, 4.6vw, 3.75rem); line-height: 1.05; text-wrap: balance; max-width: 15em; margin: 0; }
+  .btn { min-height: 3.75rem; font-size: 1.25rem; }
 </style>

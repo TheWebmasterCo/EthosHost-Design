@@ -1,0 +1,129 @@
+---
+/**
+ * MainStreet: a rolling row of buildings. Picking a door writes a first line in the start box.
+ * The street strolls by itself, waits while someone points at it or types, and can be
+ * stopped. Touch, drag, arrows and the keyboard all move it by hand.
+ */
+import type { Door } from '../data/street';
+import { building, lampPost } from '../data/street-art';
+
+export interface Props {
+  invite: string;
+  doors: Door[];
+}
+const { invite, doors } = Astro.props;
+const shops = doors.map((d) => ({ ...d, ...building(d.id) }));
+---
+<section class="street" aria-label="Pick a door to start" data-street>
+  <svg class="paint" width="0" height="0" aria-hidden="true"><defs>
+    <pattern id="brick" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 .5h16M0 5.500h16M4 .5v5M12 5.500v5" class="light" stroke-opacity=".17" stroke-width=".9" /><path d="M5 1.500h6v3.500H5z" class="dark" opacity=".05" /></pattern>
+    <pattern id="ashlar" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 .5h64M0 18.500h64M10 .5v18M42 18.500v18" class="joint" stroke-opacity=".2" /></pattern>
+    <pattern id="boards" width="40" height="9" patternUnits="userSpaceOnUse"><path d="M0 .5h40" class="joint" stroke-opacity=".28" /><path d="M0 1.500h40" class="light" stroke-opacity=".25" /></pattern>
+    <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop class="stop-light" stop-opacity=".16" /><stop offset="1" class="stop-dark" stop-opacity=".14" /></linearGradient>
+  </defs></svg>
+
+  <button class="round back" type="button" data-go="-1" aria-label="See earlier doors on the street"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  <button class="round on" type="button" data-go="1" aria-label="See more doors on the street"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+
+  <div class="shops">
+    <div class="track">
+      {shops.map((s, i) => (
+        <button class="shop" type="button" data-words={s.words} aria-label={`${s.sign}: start with this`} style={`--w: ${s.width}; z-index: ${shops.length - i}`}>
+          <svg viewBox={`0 20 ${s.width} 436`} aria-hidden="true" set:html={s.svg + (i % 2 ? '' : lampPost(s.width))} />
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="road">
+    <p>{invite}</p>
+    <button class="stop" type="button" data-stop>Stop the street</button>
+  </div>
+</section>
+
+<script>
+  import { putInBox } from '../lib/start';
+
+  const street = document.querySelector<HTMLElement>('[data-street]')!;
+  const row = street.querySelector<HTMLElement>('.shops')!, track = street.querySelector<HTMLElement>('.track')!;
+  const stop = street.querySelector<HTMLButtonElement>('[data-stop]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const label = () => { stop.textContent = street.classList.contains('by-hand') ? 'Let it roll' : 'Stop the street'; };
+
+  /** Stop strolling exactly where it is, and let it scroll by hand from there. */
+  function byHand() {
+    if (street.classList.contains('by-hand')) return;
+    const x = new DOMMatrix(getComputedStyle(track).transform).m41;
+    street.classList.add('by-hand');
+    row.scrollLeft = -x;
+    label();
+  }
+  /** Carry on strolling from wherever it was left. Mirrors the 4% rests in @keyframes stroll. */
+  function roll() {
+    const far = track.offsetWidth - row.clientWidth;
+    if (far <= 0) return;
+    const done = 0.04 + 0.92 * Math.min(1, row.scrollLeft / far);
+    row.scrollLeft = 0;
+    street.classList.remove('by-hand');
+    const stroll = track.getAnimations()[0];
+    const time = stroll?.effect?.getTiming().duration;
+    if (stroll && typeof time === 'number') stroll.currentTime = done * time;
+    label();
+  }
+
+  if (calm) { street.classList.add('by-hand'); stop.hidden = true; }
+  stop.addEventListener('click', () => (street.classList.contains('by-hand') ? roll() : byHand()));
+  row.addEventListener('pointerdown', byHand);
+  row.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) byHand(); }, { passive: true });
+  row.addEventListener('focusin', (e) => {
+    const shop = e.target as HTMLElement;
+    if (!shop.matches(':focus-visible')) return;
+    byHand();
+    shop.scrollIntoView({ inline: 'center', block: 'nearest' });
+  });
+  street.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => {
+    byHand();
+    row.scrollBy({ left: Number(b.dataset.go) * row.clientWidth * 0.75, behavior: calm ? 'auto' : 'smooth' });
+  }));
+  row.querySelectorAll<HTMLButtonElement>('.shop').forEach((shop) => shop.addEventListener('click', () => {
+    byHand();
+    row.querySelector('.picked')?.classList.remove('picked');
+    shop.classList.add('picked');
+    putInBox({ words: shop.dataset.words });
+  }));
+</script>
+
+<style>
+  .street { position: relative; overflow: hidden; --s: 0.9; }
+  .paint { position: absolute; }
+  .light { fill: none; stroke: var(--town-white); } .dark { fill: var(--town-black); } .joint { fill: none; stroke: var(--town-bark); }
+  .stop-light { stop-color: var(--town-white); } .stop-dark { stop-color: var(--town-night); }
+
+  .round { position: absolute; z-index: 30; top: calc(190px * var(--s)); width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-lg); cursor: pointer; display: grid; place-items: center; outline-color: var(--color-ink) !important; }
+  .round:hover { background: var(--color-mist); }
+  .round path { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .back { left: 1.25rem; } .on { right: 1.25rem; }
+
+  .shops { position: relative; z-index: 1; padding-top: 0.5rem; overflow: hidden; scrollbar-width: none; }
+  .shops::-webkit-scrollbar { display: none; }
+  .by-hand .shops { overflow-x: auto; }
+  .track { display: flex; align-items: flex-end; width: max-content; animation: stroll 75s linear infinite alternate; }
+  .by-hand .track { animation: none; }
+  .track:hover, .track:focus-within, :global(body:has(form:focus-within)) .track { animation-play-state: paused; }
+  @keyframes stroll { 0%, 4% { transform: none; } 96%, 100% { transform: translateX(calc(100vw - 100%)); } }
+
+  .shop { position: relative; flex: none; width: calc(var(--w) * var(--s) * 1px); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; }
+  .shop svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .shop:focus-visible { outline-offset: -4px; }
+  .shop :global(.door) { transform-box: fill-box; transform-origin: left; transition: transform 0.4s ease-out; }
+  .shop:hover :global(.door), .shop:focus-visible :global(.door), .shop.picked :global(.door) { transform: scaleX(0.3); }
+
+  .road { height: 4.75rem; margin-top: calc(-16px * var(--s)); padding: 1.3125rem var(--space-gutter) 0; background: var(--town-curb); color: var(--color-paper); display: flex; align-items: center; justify-content: center; gap: 0.25rem 1.5rem; }
+  .road p { margin: 0; font-weight: 500; }
+  .stop { font: inherit; font-size: 0.9375rem; color: inherit; background: none; border: 0; padding: 0.625rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Laptops: a little smaller, so the doors show without scrolling. */
+  @media (max-height: 60rem) { .street { --s: 0.8; } }
+  @media (max-width: 40rem) { .street { --s: 0.78; } .back { left: 0.5rem; } .on { right: 0.5rem; } .round { width: 2.75rem; height: 2.75rem; } .road { justify-content: space-between; font-size: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } .shops { overflow-x: auto; } .shop :global(.door) { transition: none; } }
+</style>

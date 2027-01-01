@@ -1,0 +1,42 @@
+---
+/** Results: what comes in, and where from. The list is a labelled example. */
+export interface Props {
+  heading: string;
+  text: string;
+  aside: { strong: string; text: string };
+  example: { title: string; who: string; requests: { name: string; tag: string; tone?: 'glass' | 'good'; about: string; from: string }[] };
+}
+const { heading, text, aside, example } = Astro.props;
+---
+<section class="band results" id="results">
+  <div class="wrap two">
+    <div>
+      <h2 class="title">{heading}</h2>
+      <p class="lead">{text}</p>
+      <p class="aside"><strong>{aside.strong}</strong> {aside.text}</p>
+    </div>
+    <div class="card">
+      <p class="head"><strong>{example.title}</strong><span>{example.who}</span></p>
+      <ul class="plain">
+        {example.requests.map((r) => (
+          <li>
+            <strong>{r.name}</strong>
+            <span class:list={['tag', r.tone]}>{r.tag}</span>
+            <span class="about">{r.about}<br />{r.from}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .results { background: var(--color-sand); }
+  .aside { font-size: 1.125rem; margin: 1.375rem 0 0; max-width: 34em; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin: 0; padding: 1.125rem 1.375rem; }
+  .head strong { font-size: 1.3125rem; }
+  .head span, .about { color: var(--color-muted); }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; padding: 1.125rem 1.375rem; border-top: 1px solid var(--color-border); }
+  li strong { font-size: 1.125rem; }
+  .about { grid-column: 1 / -1; }
+</style>
