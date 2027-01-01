@@ -1,0 +1,42 @@
+---
+/** Answers: the automations every site comes with, told as one customer's story. */
+export interface Props {
+  heading: string[];
+  text: string;
+  steps: { when: string; title: string; text: string; messages: { to: string; text: string }[] }[];
+  aside: { strong: string; text: string };
+}
+const { heading, text, steps, aside } = Astro.props;
+---
+<section class="band answers" id="answers">
+  <div class="wrap">
+    <h2 class="title">{heading.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</h2>
+    <p class="lead">{text}</p>
+    <ol class="plain">
+      {steps.map((s) => (
+        <li>
+          <span class="tag">{s.when}</span>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+          {s.messages.map((m) => <p class="message"><span>{m.to}</span>{m.text}</p>)}
+        </li>
+      ))}
+    </ol>
+    <p class="aside"><strong>{aside.strong}</strong> {aside.text}</p>
+  </div>
+</section>
+
+<style>
+  .answers { background: var(--color-leaf-deep); color: var(--color-paper); }
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr)); gap: 3rem 2.5rem; margin-top: 3rem; }
+  li { display: flex; flex-direction: column; gap: 0.875rem; }
+  .tag { font-size: 0.9375rem; }
+  h3 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: 1.5625rem; line-height: 1.15; margin: 0; }
+  div p { margin: 0.5rem 0 0; }
+  .wrap > .lead { margin-top: 1.125rem; }
+  .message { margin: 0; background: var(--color-paper); color: var(--color-ink); border-radius: 0.625rem; padding: 0.875rem 1.125rem; }
+  .message span { display: block; font-size: 0.875rem; color: var(--color-muted); }
+  .wrap > .aside { font-size: 1.125rem; margin: 3rem 0 0; }
+</style>

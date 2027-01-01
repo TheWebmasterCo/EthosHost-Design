@@ -1,0 +1,50 @@
+---
+/** SellIt: one item, one price, one Buy button. No cart: don't promise a store here. */
+export interface Props {
+  heading: string;
+  points: { strong: string; text: string }[];
+  items: { name: string; from: string; price: string; art: 'plan' | 'heater' | 'gift' }[];
+}
+const { heading, points, items } = Astro.props;
+---
+<section class="band sell" id="sell">
+  <div class="wrap">
+    <div class="two">
+      <h2 class="title">{heading}</h2>
+      <div>{points.map((p) => <p class="lead"><strong>{p.strong}</strong> {p.text}</p>)}</div>
+    </div>
+    <ul class="plain">
+      {items.map((i) => (
+        <li class="card">
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            {i.art === 'plan' && <Fragment><rect width="96" height="96" class="leaf" /><rect x="24" y="12" width="48" height="72" rx="3" class="paper" /><circle cx="48" cy="38" r="15" class="red" /><path d="M48 25c0-6 4-9 9-9 0 6-3 9-9 9z" class="leaf-deep" /><rect x="32" y="62" width="32" height="5" class="ink" /><rect x="32" y="71" width="22" height="4" class="steel" /></Fragment>}
+            {i.art === 'heater' && <Fragment><rect width="96" height="96" class="blue" /><path d="M35 8h6v14h-6zM55 8h6v14h-6zM33 78h5v10h-5zM58 78h5v10h-5z" class="chrome" /><rect x="29" y="18" width="38" height="62" rx="9" class="paper" /><rect x="29" y="34" width="38" height="5" class="chrome" /><circle cx="48" cy="58" r="9" class="sun" /><path d="M47 58l5-6 2 2-6 5z" class="ink" /></Fragment>}
+            {i.art === 'gift' && <Fragment><rect width="96" height="96" class="sun" /><rect x="12" y="28" width="72" height="46" rx="5" class="brick" /><path d="M31 28h6v46h-6zM12 43h72v6H12z" class="paper" /><path d="M34 44c-15-3-15-17-5-15 5 1 6 9 5 15zM34 44c15-3 15-17 5-15-5 1-6 9-5 15z" class="ink" /></Fragment>}
+          </svg>
+          <div>
+            <strong>{i.name}</strong>
+            <span class="from">{i.from}</span>
+            <p><b>{i.price}</b><span class="buy">Buy</span></p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sell { background: var(--color-clay); }
+  .two { gap: 1.25rem 4.5rem; }
+  .lead { margin: 0; }
+  .lead + .lead { margin-top: 0.75rem; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem 1.5rem; margin-top: 2.25rem; }
+  li { display: flex; gap: 1rem; align-items: center; padding: 0.875rem; }
+  li svg { flex: none; width: 6rem; border-radius: 6px; }
+  li div { flex: 1; min-width: 0; }
+  li strong { display: block; font-size: 1.125rem; line-height: 1.25; }
+  .from { font-size: 0.9375rem; color: var(--color-muted); }
+  li p { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0.5rem 0 0; }
+  b { font-size: 1.375rem; }
+  .buy { background: var(--color-brick); color: var(--color-paper); font-weight: 700; padding: 0.4375rem 1.25rem; border-radius: 7px; }
+  .leaf { fill: var(--color-leaf); } .leaf-deep { fill: var(--color-leaf-deep); } .paper { fill: var(--color-paper); } .red { fill: var(--color-red); } .ink { fill: var(--color-ink); } .steel { fill: var(--color-steel-light); } .blue { fill: var(--color-blue); } .chrome { fill: var(--color-chrome); } .sun { fill: var(--color-sun); } .brick { fill: var(--color-brick); }
+</style>

@@ -1,0 +1,61 @@
+---
+/** BringIt: for someone who already has a site, finished or not. Sends the link to the start box. */
+export interface Props {
+  heading: string;
+  text: string;
+  placeholder: string;
+  buttonLabel: string;
+  points: { title: string; text: string }[];
+}
+const { heading, text, placeholder, buttonLabel, points } = Astro.props;
+---
+<section class="band bring" id="bring">
+  <div class="wrap two">
+    <div>
+      <h2 class="title">{heading}</h2>
+      <p class="lead">{text}</p>
+      <form novalidate data-bring>
+        <label class="visually-hidden" for="own-link">Link to your current site</label>
+        <input id="own-link" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder={placeholder} aria-describedby="own-note" />
+        <button class="btn sun" type="submit">{buttonLabel}</button>
+        <p id="own-note" role="status"></p>
+      </form>
+    </div>
+    <ul class="plain">
+      {points.map((p) => (
+        <li>
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" /></svg>
+          <span><strong>{p.title}</strong>{p.text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { cleanLink, putInBox } from '../lib/start';
+  const form = document.querySelector<HTMLFormElement>('[data-bring]')!;
+  const input = form.querySelector('input')!, note = form.querySelector('p')!;
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const link = cleanLink(input.value);
+    note.textContent = link ? '' : 'Paste the address of your site, like mybusiness.com.';
+    if (link) putInBox({ link, own: true });
+    else input.focus();
+  });
+</script>
+
+<style>
+  .bring { background: var(--color-brick); color: var(--color-paper); }
+  form { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.625rem; }
+  input { font: inherit; font-size: 1.125rem; flex: 1 1 16rem; min-width: 0; min-height: 3.25rem; border: 0; border-radius: var(--radius); padding: 0 1.125rem; color: var(--color-ink); background: var(--color-paper); }
+  input:focus-visible { outline-color: var(--color-sun); }
+  input::placeholder { color: var(--color-muted); opacity: 1; }
+  form p { flex-basis: 100%; margin: 0; font-weight: 600; }
+  form p:empty { display: none; }
+  ul { display: grid; gap: 1.375rem; }
+  li { display: flex; gap: 0.875rem; }
+  li svg { flex: none; margin-top: 2px; fill: none; stroke: var(--color-sun); stroke-width: 4; }
+  strong { display: block; font-size: 1.1875rem; }
+  @media (max-width: 40rem) { .btn { width: 100%; } }
+</style>

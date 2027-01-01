@@ -1,0 +1,156 @@
+---
+/**
+ * SayIt: a small sample site that really changes when you pick something to say.
+ * Every change is real CSS on the sample: 20 pixels is 20 pixels. Runs the first three
+ * by itself the first time it is seen, unless someone gets there before it.
+ */
+export interface Props {
+  heading: string;
+  text: string;
+  /** `change` is one of the classes styled below: phone, lift, round, fade, green. */
+  phrases: { say: string; change: 'phone' | 'lift' | 'round' | 'fade' | 'green'; done: string }[];
+}
+const { heading, text, phrases } = Astro.props;
+---
+<section class="band" id="ask">
+  <div class="wrap">
+    <h2 class="title">{heading}</h2>
+    <p class="lead">{text}</p>
+
+    <div class="try" data-try>
+      <div class="talk">
+        <p class="hint">Try it. Tap something to say:</p>
+        <ul class="plain">
+          {phrases.map((p) => <li><button type="button" aria-pressed="false" data-change={p.change} data-done={p.done}>“{p.say}”</button></li>)}
+        </ul>
+        <p class="result"><span role="status" data-result></span><button type="button" data-undo hidden>Undo that</button></p>
+      </div>
+
+      <figure>
+        <div class="site" aria-hidden="true">
+          <div class="bar"><b>June’s Flowers</b><span>Weddings</span><span>Bouquets</span><span>Visit</span></div>
+          <div class="body">
+            <div class="words">
+              <p class="big">Fresh flowers, cut this morning.</p>
+              <p class="small">Bouquets, weddings and same-day delivery.</p>
+              <p class="number">555-0142</p>
+              <span class="order">Order flowers</span>
+            </div>
+            <div class="spot">
+              <div class="was"><i>20 px</i></div>
+              <svg class="photo" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+                <rect width="300" height="300" class="sun" />
+                <rect y="222" width="300" height="78" class="blue" />
+                <g class="stems"><path d="M150 210C146 170 120 140 98 118M150 210V92M150 210c6-44 30-64 56-86M150 210c-12-30-50-40-84-38M150 210c14-28 52-36 86-36" /></g>
+                <g class="leaf"><path d="M128 168c-24 2-36-8-42-24 22-2 36 6 42 24zM176 160c22 0 34-10 38-26-20 0-34 8-38 26z" /></g>
+                {[[98, 112, 30, 'red'], [150, 82, 36, 'paper'], [210, 116, 32, 'clay'], [60, 170, 24, 'paper'], [240, 172, 26, 'red']].map(([x, y, r, tone]) => (
+                  <g class={String(tone)} transform={`translate(${x} ${y})`}>
+                    {[0, 60, 120, 180, 240, 300].map((a) => <ellipse cx="0" cy={-Number(r) * 0.58} rx={Number(r) * 0.36} ry={Number(r) * 0.5} transform={`rotate(${a})`} />)}
+                    <circle r={Number(r) * 0.3} class="gold" />
+                  </g>
+                ))}
+                <path d="M104 196h92l-14 84h-64z" class="brick" /><path d="M162 196h34l-14 84h-24z" class="brick-deep" /><path d="M98 188h104v16H98z" class="brick-deep" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <figcaption>A sample site, so you can see it work.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-try]')!;
+  const site = box.querySelector('.site')!, result = box.querySelector('[data-result]')!, undo = box.querySelector<HTMLButtonElement>('[data-undo]')!;
+  const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-change]')];
+  const made: HTMLButtonElement[] = [];
+  let touched = false;
+
+  function draw(words: string) {
+    buttons.forEach((b) => {
+      const on = made.includes(b);
+      b.setAttribute('aria-pressed', String(on));
+      site.classList.toggle(b.dataset.change!, on);
+    });
+    undo.hidden = made.length === 0;
+    result.textContent = words;
+  }
+  const change = (b: HTMLButtonElement) => {
+    if (made.includes(b)) { made.splice(made.indexOf(b), 1); draw('Changed back.'); }
+    else { made.push(b); draw(b.dataset.done!); }
+  };
+
+  box.addEventListener('pointerdown', () => { touched = true; });
+  box.addEventListener('focusin', () => { touched = true; });
+  buttons.forEach((b) => b.addEventListener('click', () => { touched = true; change(b); }));
+  undo.addEventListener('click', () => {
+    const last = made.pop();
+    draw('Changed back.');
+    last?.focus();
+  });
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      buttons.slice(0, 3).forEach((b, i) => setTimeout(() => { if (!touched && !made.includes(b)) change(b); }, 900 + i * 1900));
+    }, { threshold: 0.5 });
+    seen.observe(site);
+  }
+</script>
+
+<style>
+  .band { background: var(--color-bg); }
+  .try { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4rem; align-items: center; margin-top: 2.75rem; }
+  .hint { margin: 0 0 0.875rem; font-weight: 700; }
+  .talk ul { display: grid; gap: 0.75rem; justify-items: start; }
+  .talk li button { font: inherit; font-size: 1.125rem; font-weight: 600; text-align: left; cursor: pointer; min-height: 3rem; padding: 0.625rem 1.125rem; border: 2px solid var(--color-ink); border-radius: 1.125rem 1.125rem 1.125rem 0.25rem; background: transparent; color: var(--color-ink); transition: background-color 0.15s, color 0.15s; }
+  .talk li button:hover { background: var(--color-mist); }
+  .talk li button[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); outline-color: var(--color-ink); }
+  .result { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.875rem; min-height: 2.75rem; margin: 1rem 0 0; font-weight: 600; }
+  .result button { font: inherit; font-weight: 700; border: 0; background: none; color: var(--color-brick); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; padding: 0.625rem 0; }
+
+  figure { margin: 0; }
+  figcaption { margin-top: 0.625rem; font-size: 0.9375rem; color: var(--color-muted); }
+  .site { border: var(--line) solid var(--color-ink); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-mist); }
+  .site p { margin: 0; }
+  .bar { display: flex; align-items: center; gap: 1.25rem; background: var(--color-ink); color: var(--color-paper); padding: 0.75rem 1.5rem; font-size: 0.9375rem; }
+  .bar b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.125rem; margin-right: auto; }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: 2.75rem 1.5rem 2rem; min-height: 24rem; }
+  .big { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(1.375rem, 2.5vw, 2rem); line-height: 1.1; text-wrap: balance; }
+  .small { margin-top: 0.75rem !important; }
+  .number { margin: 0.5rem 0 !important; height: 3rem; display: flex; align-items: center; font-weight: 800; color: var(--color-brick); font-size: 3rem; line-height: 1; white-space: nowrap; transform: scale(0.34); transform-origin: left center; transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .order { display: inline-block; font-weight: 700; background: var(--color-brick); color: var(--color-paper); padding: 0.75rem 1.25rem; border-radius: var(--radius); transition: background-color 0.4s; }
+  .spot { position: relative; aspect-ratio: 1; }
+  .photo { position: relative; display: block; width: 100%; height: 100%; border-radius: 0; transition: transform 0.6s ease-in-out, border-radius 0.6s, opacity 0.6s; }
+  .was { position: absolute; inset: 0; border: 2px dashed var(--color-steel); opacity: 0; transition: opacity 0.4s; }
+  .was i { position: absolute; right: 0; bottom: 0; height: 20px; display: flex; align-items: center; font-style: normal; font-size: 0.8125rem; font-weight: 700; padding: 0 0.5rem; }
+
+  /* The changes themselves */
+  .phone .number { transform: none; }
+  .lift .photo { transform: translateY(-20px); }
+  .lift .was { opacity: 1; }
+  .round .photo { border-radius: 2.25rem; }
+  .round .was { border-radius: 2.25rem; }
+  .round .was i { right: 2rem; }
+  .fade .photo { opacity: 0.55; }
+  .green .order { background: var(--color-leaf-deep); }
+
+  .sun { fill: var(--color-sun); } .blue { fill: var(--color-blue); } .red { fill: var(--color-red); } .paper { fill: var(--color-paper); } .clay { fill: var(--color-clay); } .gold { fill: var(--color-gold-deep); } .brick { fill: var(--color-clay-deep); } .brick-deep { fill: var(--color-red-deep); }
+  .stems { fill: none; stroke: var(--color-leaf-deep); stroke-width: 6; stroke-linecap: round; } .leaf { fill: var(--color-leaf); }
+
+  @media (max-width: 56rem) {
+    .try { grid-template-columns: minmax(0, 1fr); }
+    figure { order: -1; }
+  }
+  @media (max-width: 40rem) {
+    .bar { padding-inline: 1rem; gap: 0.875rem; } .bar span { display: none; }
+    .body { padding: 2.25rem 1rem 1.25rem; gap: 0.875rem; min-height: 0; }
+    .small { font-size: 0.9375rem; line-height: 1.35; }
+    .number { font-size: 1.9375rem; transform: scale(0.5); height: 2.75rem; }
+    .order { padding: 0.625rem 0.875rem; font-size: 0.9375rem; }
+    .spot { aspect-ratio: 3 / 4; }
+  }
+  @media (prefers-reduced-motion: reduce) { .number, .photo, .was, .order { transition: none; } }
+</style>

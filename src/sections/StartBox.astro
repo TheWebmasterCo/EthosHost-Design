@@ -1,0 +1,240 @@
+---
+/**
+ * StartBox: the one way in. Type it, say it, or show a design or a site.
+ * Other sections fill it through putInBox() in src/lib/start.ts.
+ */
+import { MAX_WORDS } from '../lib/start';
+
+export interface Props {
+  /** One line per entry. */
+  heading: string[];
+  label: string;
+  placeholder: string;
+  buttonLabel: string;
+  note: string;
+}
+const { heading, label, placeholder, buttonLabel, note } = Astro.props;
+---
+<section class="start" id="top" data-start>
+  <h1>{heading.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</h1>
+
+  <form novalidate>
+    <div class="show" id="show" hidden>
+      <label for="like" data-like-label>Show us a design, or a site you like</label>
+      <div class="row">
+        <input id="like" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="Paste a link" />
+        <label class="file">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" /></svg>
+          <span data-file-name>Add a screenshot or file</span>
+          <input type="file" accept="image/*,.pdf,.zip,.html" />
+        </label>
+      </div>
+    </div>
+
+    <label for="words" data-words-label>{label}</label>
+    <textarea id="words" rows="2" maxlength={MAX_WORDS} placeholder={placeholder}></textarea>
+
+    <div class="row actions">
+      <button class="btn sun talk" type="button" aria-pressed="false" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        <span>Say it instead</span>
+      </button>
+      <button class="btn go" type="submit">{buttonLabel}</button>
+    </div>
+    <p class="status" role="status"></p>
+  </form>
+
+  <p class="flip">
+    <span data-before>Already have a design, or a site you like?</span>
+    <button type="button" aria-expanded="false" aria-controls="show">Show us</button>
+    <span data-after>and we’ll use it as inspiration.</span>
+  </p>
+  <p class="free">{note}</p>
+</section>
+
+<script>
+  import { START_EVENT, builderOpen, cleanLink, handOff, type Start } from '../lib/start';
+
+  const root = document.querySelector<HTMLElement>('[data-start]')!;
+  const get = <T extends Element>(q: string) => root.querySelector<T>(q)!;
+  const form = get<HTMLFormElement>('form'), words = get<HTMLTextAreaElement>('#words'), like = get<HTMLInputElement>('#like');
+  const show = get<HTMLElement>('.show'), file = get<HTMLInputElement>('input[type=file]'), fileName = get('[data-file-name]');
+  const status = get('.status'), flip = get<HTMLButtonElement>('.flip button'), talk = get<HTMLButtonElement>('.talk');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wordsLabel = get('[data-words-label]'), firstLabel = wordsLabel.textContent;
+  const KEEP = 'ethos-host:start';
+
+  let own = false;
+  /** What the page last wrote in the box, so a visitor's own words are never lost to a click. */
+  let ours = '';
+
+  function grow() {
+    words.style.height = 'auto';
+    words.style.height = `${words.scrollHeight}px`;
+  }
+
+  function say(text: string, undo?: () => void) {
+    status.textContent = text;
+    if (!undo) return;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.textContent = 'Put it back';
+    back.addEventListener('click', () => { undo(); status.textContent = ''; words.focus(); });
+    status.append(' ', back);
+  }
+
+  function open(on: boolean, mine = false) {
+    own = on && mine;
+    show.hidden = !on;
+    flip.setAttribute('aria-expanded', String(on));
+    flip.textContent = on ? 'Skip this' : 'Show us';
+    get('[data-before]').textContent = !on ? 'Already have a design, or a site you like?' : own ? 'We’ll start from what you already have.' : 'We’ll borrow the feel, not the words or photos.';
+    get('[data-after]').textContent = on ? '' : 'and we’ll use it as inspiration.';
+    get('[data-like-label]').textContent = own ? 'Your site so far' : 'Show us a design, or a site you like';
+    wordsLabel.textContent = on ? 'And what do you do?' : firstLabel;
+    if (!on) { like.value = ''; file.value = ''; fileName.textContent = 'Add a screenshot or file'; }
+  }
+
+  const current = (): Start => ({
+    words: words.value.trim(),
+    ...(like.value.trim() && { link: cleanLink(like.value), own }),
+    ...(file.files?.[0] && { file: file.files[0].name }),
+  });
+
+  /** Bring the box into view and put the cursor after the last word. No pop-up keyboard on phones. */
+  function settle() {
+    const { top, bottom } = form.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    if (!matchMedia('(pointer: coarse)').matches) {
+      words.focus({ preventScroll: true });
+      words.setSelectionRange(words.value.length, words.value.length);
+    }
+  }
+
+  flip.addEventListener('click', () => {
+    const on = show.hidden;
+    open(on);
+    status.textContent = '';
+    (on ? like : words).focus({ preventScroll: true });
+  });
+  file.addEventListener('change', () => { fileName.textContent = file.files?.[0]?.name ?? 'Add a screenshot or file'; });
+  words.addEventListener('input', grow);
+
+  document.addEventListener(START_EVENT, (ev) => {
+    const put = (ev as CustomEvent<Partial<Start>>).detail;
+    hush();
+    status.textContent = '';
+    if (put.link) { open(true, put.own); like.value = put.link; }
+    if (put.words !== undefined) {
+      const theirs = words.value;
+      words.value = ours = put.words;
+      grow();
+      if (theirs.trim() && theirs !== put.words && !written.has(theirs)) say('That replaced what you wrote.', () => { words.value = theirs; grow(); });
+      written.add(put.words);
+    }
+    form.classList.remove('filled');
+    void form.offsetWidth;
+    form.classList.add('filled');
+    settle();
+  });
+  /** Everything a door has written. Swapping one of these for another loses nothing. */
+  const written = new Set<string>();
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    hush();
+    const start = current();
+    if (start.words.length < 3 || start.words === ours.trim() && /\ba$/.test(start.words)) { say('First, tell us what you do.'); words.focus(); return; }
+    if (start.link === '') { say('That link doesn’t look right. Check it, or skip it.'); like.focus(); return; }
+    if (builderOpen) { location.href = handOff(start); return; }
+    let kept = true;
+    try { localStorage.setItem(KEEP, JSON.stringify({ words: words.value, link: like.value, own })); } catch { kept = false; }
+    say(`We’re not open yet, so nothing was sent or built.${kept ? ' Your words will be waiting here, on this device, when you come back.' : ''}`);
+  });
+
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEEP) ?? 'null');
+    if (kept && !words.value) {
+      if (kept.link) { open(true, !!kept.own); like.value = String(kept.link); }
+      words.value = String(kept.words ?? '');
+      grow();
+    }
+  } catch { /* nothing kept */ }
+
+  // Say it instead: off until tapped, and only offered where the browser can really listen.
+  const Ear = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  let ear: any = null;
+  function hush() { ear?.stop(); }
+  if (Ear) {
+    talk.hidden = false;
+    const label = talk.querySelector('span')!;
+    const on = (yes: boolean) => {
+      talk.setAttribute('aria-pressed', String(yes));
+      label.textContent = yes ? 'Listening… tap to stop' : 'Say it instead';
+    };
+    talk.addEventListener('click', () => {
+      if (ear) { hush(); return; }
+      const before = words.value.trim();
+      const now = (ear = new Ear());
+      now.lang = navigator.language || 'en-US';
+      now.continuous = true;
+      now.interimResults = true;
+      now.onresult = (e: any) => {
+        if (ear !== now) return;
+        const heard = Array.from(e.results as ArrayLike<any>, (r) => r[0].transcript.trim()).join(' ');
+        words.value = [before, heard].filter(Boolean).join(' ');
+        grow();
+      };
+      now.onerror = (e: any) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say('We can’t hear you. Allow the microphone in your browser, or just type it.');
+        else if (e.error !== 'aborted') say('We didn’t catch that. Try again, or just type it.');
+      };
+      now.onend = () => { if (ear === now) ear = null; on(false); };
+      status.textContent = '';
+      on(true);
+      try { now.start(); } catch { ear = null; on(false); }
+    });
+  }
+</script>
+
+<style>
+  .start { background: var(--color-sky); text-align: center; padding: clamp(0.875rem, 1.6vw, 1.5rem) var(--space-gutter) clamp(1.5rem, 2vw, 1.75rem); }
+  h1 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(2rem, 5.6vw, 4.75rem); line-height: 1.03; text-wrap: balance; margin: 0; }
+  form { margin: clamp(1.25rem, 2.6vw, 2rem) auto 0; background: var(--color-surface); border: var(--line) solid var(--color-ink); border-radius: var(--radius-lg); padding: clamp(0.875rem, 1.6vw, 1.125rem); text-align: left; max-width: 50rem; }
+  form.filled { animation: knock 0.35s ease-out; }
+  @keyframes knock { 40% { transform: translateY(-6px); box-shadow: 0 10px 0 var(--color-ink); } }
+  form > label, .show > label { display: block; font-weight: 700; font-size: 1.125rem; padding: 0 0.375rem; }
+  textarea { display: block; width: 100%; max-height: 16rem; border: 0; outline: none !important; resize: none; font: inherit; font-size: 1.25rem; line-height: 1.45; color: inherit; padding: 0.5rem 0.375rem; background: transparent; }
+  form:has(textarea:focus-visible) { outline: var(--line) solid var(--color-sun); outline-offset: 0; }
+  ::placeholder { color: var(--color-muted); opacity: 1; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .actions { margin-top: 0.5rem; }
+  .go { font-size: 1.125rem; margin-left: auto; }
+  .talk[aria-pressed='true'] svg { animation: listen 1.2s ease-in-out infinite; }
+  @keyframes listen { 50% { transform: scale(1.25); } }
+
+  .show { border-bottom: 2px solid var(--color-border); padding-bottom: 1.125rem; margin-bottom: 1rem; }
+  .show .row { margin-top: 0.625rem; align-items: stretch; }
+  #like { font: inherit; font-size: 1.125rem; flex: 1 1 15rem; min-width: 0; min-height: 3.25rem; border: 2px solid var(--color-ink); border-radius: var(--radius); padding: 0 1rem; color: inherit; background: transparent; }
+  .file { position: relative; flex: 0 1 auto; min-width: 0; min-height: 3.25rem; border: 2px dashed var(--color-ink); border-radius: var(--radius); padding: 0 1.25rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; }
+  .file:hover { background: var(--color-mist); }
+  .file:focus-within { outline: var(--line) solid var(--color-ink); outline-offset: 3px; }
+  .file svg { flex: none; }
+  .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 13rem; }
+  .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+  .status { margin: 0.875rem 0.375rem 0.125rem; font-weight: 600; }
+  .status:empty { display: none; }
+  .flip { margin: 1rem 0 0; font-size: 1.125rem; }
+  .flip button, .status :global(button) { font: inherit; font-weight: 700; border: 0; background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; padding: 0.375rem 0.125rem; }
+  .flip button { margin: 0 0.1875rem; }
+  .flip button:hover { text-decoration-thickness: 4px; }
+  .free { margin: 0.375rem 0 0; font-weight: 600; }
+
+  @media (max-width: 40rem) {
+    .flip { font-size: 1rem; margin-top: 0.75rem; }
+    .free { font-size: 1rem; }
+    .actions .btn, .file { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { form.filled, .talk[aria-pressed='true'] svg { animation: none; } }
+</style>

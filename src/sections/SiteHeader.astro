@@ -1,42 +1,43 @@
 ---
 /**
- * SiteHeader — wordmark, a few links, one call to action.
+ * SiteHeader: name, a few links, sign in. Sits on the same sky as the hero.
+ * Without `signInHref` the button explains that sign-in isn't open yet.
  */
 export interface Props {
-  links?: { label: string; href: string }[];
-  ctaLabel?: string;
-  ctaHref?: string;
+  links: { label: string; href: string }[];
+  signInHref?: string;
 }
-
-const {
-  links = [],
-  ctaLabel,
-  ctaHref,
-} = Astro.props;
+const { links, signInHref } = Astro.props;
 ---
 <header class="site-header">
-  <div class="inner">
-    <a class="wordmark" href="/" aria-label="EthosHost home">
-      <span class="ethos">Ethos</span><span class="host">Host</span>
-    </a>
-    <nav aria-label="Main">
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      {ctaLabel && ctaHref && <a class="cta" href={ctaHref}>{ctaLabel}</a>}
-    </nav>
+  <div class="wrap">
+    <a class="name" href="/">Ethos Host</a>
+    <nav aria-label="Main">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+    {signInHref
+      ? <a class="sign" href={signInHref}>Sign in</a>
+      : <button class="sign" type="button" aria-describedby="sign-note" data-sign>Sign in</button>}
   </div>
+  <p class="wrap note" id="sign-note" role="status" data-note></p>
 </header>
 
+<script>
+  const button = document.querySelector('[data-sign]');
+  const note = document.querySelector('[data-note]');
+  button?.addEventListener('click', () => { if (note) note.textContent = 'Sign-in isn’t open yet. We’re still getting the place ready.'; });
+</script>
+
 <style>
-  .site-header { padding: 1.25rem var(--space-gutter); }
-  .inner { max-width: var(--width-content); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .wordmark { text-decoration: none; color: var(--color-text); font-size: 1.5rem; line-height: 1; }
-  .ethos { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); }
-  .host { font-family: var(--font-body); font-weight: 400; color: var(--color-muted); margin-left: 0.05em; }
-  nav { display: flex; align-items: center; gap: 1.5rem; }
-  nav a { color: var(--color-muted); text-decoration: none; font-size: 0.9375rem; }
-  nav a:hover { color: var(--color-text); }
-  nav a.cta { color: var(--color-accent-text); background: var(--color-accent); padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; }
-  @media (max-width: 640px) {
-    nav a:not(.cta) { display: none; }
-  }
+  .site-header { background: var(--color-sky); padding: 1.375rem var(--space-gutter); }
+  .wrap { display: flex; align-items: center; gap: 1rem 1.875rem; }
+  .name { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: 1.5625rem; line-height: 1; text-decoration: none; color: var(--color-ink); margin-right: auto; padding: 0.5rem 0; }
+  nav { display: flex; gap: 1.625rem; font-weight: 600; }
+  nav a { color: var(--color-ink); text-decoration: none; padding: 0.625rem 0; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .sign { font: inherit; font-weight: 700; border: 0; cursor: pointer; background: var(--color-ink); color: var(--color-paper); text-decoration: none; padding: 0.75rem 1.25rem; border-radius: var(--radius); outline-color: var(--color-ink) !important; }
+  .sign:hover { background: var(--color-blue-deep); }
+  .note { margin-top: 0; margin-bottom: 0; font-weight: 600; justify-content: flex-end; }
+  .note:empty { display: none; }
+  .note:not(:empty) { padding-top: 0.75rem; }
+  @media (max-width: 52rem) { nav { display: none; } }
+  @media (max-width: 40rem) { .site-header { padding-block: 0.875rem; } }
 </style>

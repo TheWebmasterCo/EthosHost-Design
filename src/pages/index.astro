@@ -1,7 +1,142 @@
 ---
 import Page from '../layouts/Page.astro';
-import Home from '../sections/HomeContent.astro';
+import SiteHeader from '../sections/SiteHeader.astro';
+import StartBox from '../sections/StartBox.astro';
+import MainStreet from '../sections/MainStreet.astro';
+import BringIt from '../sections/BringIt.astro';
+import SayIt from '../sections/SayIt.astro';
+import HandOff from '../sections/HandOff.astro';
+import SellIt from '../sections/SellIt.astro';
+import Results from '../sections/Results.astro';
+import Answers from '../sections/Answers.astro';
+import Agencies from '../sections/Agencies.astro';
+import ClosingCta from '../sections/ClosingCta.astro';
+import SiteFooter from '../sections/SiteFooter.astro';
+import { street } from '../data/street';
+import { signInUrl } from '../lib/start';
+
+const links = [
+  { label: 'Bring your site', href: '#bring' },
+  { label: 'How it works', href: '#ask' },
+  { label: 'Results', href: '#results' },
+  { label: 'Agencies', href: '#agencies' },
+];
 ---
-<Page title="EthosHost — describe your business, get your website" description="Ethos Builder writes, designs and publishes your website in minutes, then keeps it fast, secure and yours.">
-  <Home />
+<Page
+  title="Ethos Host: tell us what you do, we’ll build the website"
+  description="Say what you do and get a website you can change just by asking. Free to build. Pay when you’re ready to go live."
+>
+  <SiteHeader links={links} signInHref={signInUrl} />
+  <main>
+    <StartBox
+      heading={['Tell us what you do.', 'We’ll build the website.']}
+      label="Tell us about your business"
+      placeholder="What you do, who it’s for, and what people should do next."
+      buttonLabel="Build my site"
+      note="Free to build. Pay when you’re ready to go live."
+    />
+    <MainStreet invite="Or pick a door. If yours isn’t on the street yet, just tell us." doors={street} />
+    <BringIt
+      heading="Got a half-finished site? Or one AI made? Bring it."
+      text="It looked easy until someone had to make it work. Paste the link and we’ll rebuild it as a real website you can change yourself."
+      placeholder="Paste a link to what you have"
+      buttonLabel="Start from this"
+      points={[
+        { title: 'A form that reaches you', text: 'Every request is saved, then sent to you.' },
+        { title: 'A layout that works on a phone', text: 'Checked on small screens before it goes live.' },
+        { title: 'Your own web address', text: 'Old links are pointed at the new pages, to protect your Google rankings.' },
+        { title: 'The details Google reads', text: 'Titles, headings and picture descriptions, filled in for you.' },
+      ]}
+    />
+    <SayIt
+      heading="Want it different? Say so."
+      text="Be vague or be exact. Type it or say it. You see the change right away, and you can always undo it."
+      phrases={[
+        { say: 'Make the phone number easier to see', change: 'phone', done: 'Done. The phone number is bigger.' },
+        { say: 'Move that photo up 20 pixels', change: 'lift', done: 'Done. Up exactly 20 pixels.' },
+        { say: 'Round the corners on it', change: 'round', done: 'Done. Rounded.' },
+        { say: 'Make the photo a little see-through', change: 'fade', done: 'Done. A little see-through.' },
+        { say: 'Make the button green', change: 'green', done: 'Done. Green it is.' },
+      ]}
+    />
+    <HandOff
+      heading="Finish it yourself, or hand it to your developer with one click."
+      text="Your developer opens the same site, with a note on what you asked for. Either way, you say when it goes live."
+    />
+    <SellIt
+      heading="Sell something? Just add a price."
+      points={[
+        { strong: '“Add my meal plan, $29.”', text: 'It gets a photo, a price and a Buy button. The money goes straight to your own Stripe account.' },
+        { strong: 'We never take a percentage.', text: 'On each sale, you only pay Stripe’s card fees.' },
+      ]}
+      items={[
+        { name: 'Seven-day meal plan', from: 'From a creator', price: '$29', art: 'plan' },
+        { name: 'Water heater tune-up', from: 'From a plumber', price: '$99', art: 'heater' },
+        { name: 'Gift card', from: 'From a salon', price: '$50', art: 'gift' },
+      ]}
+    />
+    <Results
+      heading="See what brings people in."
+      text="Calls and form requests land in one place, with the page they came from. Connect Google Analytics and Search Console, and we’ll show you what to fix next and draft the fix for you."
+      aside={{ strong: 'Already use Calendly, Stripe or PayPal?', text: 'Paste your link and it goes on the page.' }}
+      example={{
+        title: 'New requests',
+        who: 'Example: a photographer',
+        requests: [
+          { name: 'Dana M.', tag: 'New', about: 'Wedding in June, about 80 guests', from: 'From: Weddings page' },
+          { name: 'Luis R.', tag: 'Called back', tone: 'glass', about: 'Family photos at the park', from: 'From: Google search, home page' },
+          { name: 'Priya S.', tag: 'Booked', tone: 'good', about: 'Headshots for a team of 12', from: 'From: Headshots page' },
+        ],
+      }}
+    />
+    <Answers
+      heading={['Every request gets an answer.', 'Even when you’re busy.']}
+      text="Three automations come with every site, already switched on. You don’t have to set up a thing."
+      steps={[
+        {
+          when: 'Tuesday, 2:14 PM',
+          title: 'Dana asks. Dana hears back.',
+          text: 'You’re out on a job. They get a reply in your words, and you get the details.',
+          messages: [
+            { to: 'To Dana', text: 'Thanks, Dana! I got your note about June. I’ll be in touch by tomorrow.' },
+            { to: 'To you', text: 'New request: wedding in June, about 80 guests' },
+          ],
+        },
+        {
+          when: 'Wednesday, 2:14 PM',
+          title: 'Forgot? We didn’t.',
+          text: 'If nobody has answered a day later, we tap you on the shoulder.',
+          messages: [{ to: 'To you', text: 'Dana is still waiting to hear from you.' }],
+        },
+        {
+          when: 'Monday, 8:00 AM',
+          title: 'Your week in one email.',
+          text: 'What came in, what got answered and who’s still waiting.',
+          messages: [{ to: 'To you', text: '9 new requests. 8 answered. Luis is still waiting.' }],
+        },
+      ]}
+      aside={{ strong: 'Already run on Zapier or Make?', text: 'Send your requests there too.' }}
+    />
+    <Agencies
+      heading="Building for clients? Run the whole street."
+      clients={[
+        { name: 'Corner Bakery', note: 'New menu page', tag: 'Waiting on client', roof: 'clay' },
+        { name: 'Hill Law Office', note: '3 new requests this week', tag: 'Live', tone: 'good', roof: 'blue' },
+        { name: 'Salon Nine', note: 'Started from your salon site', tag: 'Draft', tone: 'glass', roof: 'gold' },
+      ]}
+      points={[
+        { title: 'Every client, one sign-in', text: 'See who’s live, who’s waiting and who has new requests.' },
+        { title: 'Start from your best one', text: 'Turn a site you’re proud of into the start of the next.' },
+        { title: 'They say yes first', text: 'Send a private link. Nothing goes live until it’s approved.' },
+        { title: 'Hand over the keys, or keep them', text: 'Give the client the site, or look after it for them.' },
+      ]}
+    />
+    <ClosingCta
+      heading="Build it free. Pay when you open the doors."
+      text="Share a private link while you work on it. Change your mind as often as you like."
+      buttonLabel="Start my site"
+      buttonHref="#top"
+    />
+  </main>
+  <SiteFooter links={links} note="We use AI to make your changes. Nothing goes live until you say so." />
 </Page>
